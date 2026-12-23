@@ -117,15 +117,15 @@ export function ExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-2.5 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[780px] bg-[#13151a] border border-[#2a2e3a] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-[780px] bg-[#13151a] border border-[#2a2e3a] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#23262f] flex items-center justify-between">
+        <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-[#23262f] flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#f4f5f7]">
               Export Animated GIF
@@ -372,7 +372,7 @@ export function ExportModal({
         </div>
 
         {/* Footer actions */}
-        <div className="px-5 py-3.5 border-t border-[#23262f] bg-[#0f1116] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-t border-[#23262f] bg-[#0f1116] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <button
             type="button"
             disabled={isExporting || isExportingSheet}
@@ -384,10 +384,11 @@ export function ExportModal({
             ) : (
               <ImageIcon className="w-3.5 h-3.5" />
             )}
-            Download Sprite Sheet
+            <span className="hidden sm:inline">Download Sprite Sheet</span>
+            <span className="sm:hidden">Sprite Sheet</span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
               disabled={isExporting}

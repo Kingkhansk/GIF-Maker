@@ -120,7 +120,7 @@ export function InspectorPanel({
 
   if (!layer) {
     return (
-      <aside className="w-[320px] shrink-0 bg-[#13151a] border-l border-[#23262f] flex items-center justify-center p-6 text-[13px] text-[#7c8396]">
+      <aside className="w-full lg:w-[320px] shrink-0 bg-[#13151a] lg:border-l border-[#23262f] flex items-center justify-center p-6 text-[13px] text-[#7c8396] flex-1 lg:flex-initial">
         Select or upload a PNG layer to inspect keyframes.
       </aside>
     );
@@ -161,7 +161,7 @@ export function InspectorPanel({
   const lineCount = codeDraft.split('\n').length;
 
   return (
-    <aside className="w-[320px] shrink-0 flex flex-col bg-[#13151a] border-l border-[#23262f] min-h-0">
+    <aside className="w-full lg:w-[320px] shrink-0 flex flex-col bg-[#13151a] lg:border-l border-[#23262f] min-h-0 flex-1 lg:flex-initial">
       {/* Tabs */}
       <div className="p-2.5 border-b border-[#23262f]">
         <div className="grid grid-cols-2 gap-1 p-1 bg-[#0c0d10] rounded-lg">

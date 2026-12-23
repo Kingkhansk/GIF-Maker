@@ -58,8 +58,9 @@ export function StageCanvas({
     const el = wellRef.current;
     if (!el) return;
     const update = () => {
-      const padX = 56;
-      const padY = 56;
+      const compact = el.clientWidth < 520;
+      const padX = compact ? 24 : 56;
+      const padY = compact ? 24 : 56;
       const availW = Math.max(120, el.clientWidth - padX);
       const availH = Math.max(120, el.clientHeight - padY);
       const s = Math.min(availW / canvasConfig.width, availH / canvasConfig.height, 1.35);
@@ -123,22 +124,22 @@ export function StageCanvas({
       onDrop={handleDrop}
     >
       {/* Stage top bar */}
-      <div className="h-10 shrink-0 px-4 flex items-center justify-between gap-4 border-b border-[#1c1e26] bg-[#0c0d10]">
-        <div className="flex items-center gap-2 text-[12px] font-mono tabular-nums text-[#8b92a4] whitespace-nowrap">
-          <span>{canvasConfig.width}×{canvasConfig.height} px</span>
-          <span aria-hidden="true">·</span>
-          <span className="capitalize font-sans text-[#9ca3b4]">
+      <div className="min-h-10 shrink-0 px-3 sm:px-4 py-1.5 sm:py-0 flex items-center justify-between gap-2 sm:gap-4 border-b border-[#1c1e26] bg-[#0c0d10] overflow-x-auto studio-scroll">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-[11.5px] sm:text-[12px] font-mono tabular-nums text-[#8b92a4] whitespace-nowrap shrink-0">
+          <span>{canvasConfig.width}×{canvasConfig.height}</span>
+          <span aria-hidden="true" className="hidden sm:inline">·</span>
+          <span className="hidden sm:inline capitalize font-sans text-[#9ca3b4]">
             {canvasConfig.background.mode === 'transparent'
               ? 'Transparent'
               : canvasConfig.background.mode}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onToggleOnionSkin}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-medium rounded-md transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11.5px] font-medium rounded-md transition-colors whitespace-nowrap ${
               onionSkin
                 ? 'bg-[#f25c3b]/15 text-[#ff8669]'
                 : 'text-[#8b92a4] hover:text-[#eef0f4] hover:bg-[#171920]'
@@ -146,12 +147,12 @@ export function StageCanvas({
             title="Show ghost frames around playhead"
           >
             <Layers className="w-3.5 h-3.5" />
-            Onion Skin
+            <span className="hidden sm:inline">Onion Skin</span>
           </button>
           <button
             type="button"
             onClick={onToggleGuide}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-medium rounded-md transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 text-[11.5px] font-medium rounded-md transition-colors whitespace-nowrap ${
               canvasConfig.showGuide
                 ? 'bg-[#f25c3b]/15 text-[#ff8669]'
                 : 'text-[#8b92a4] hover:text-[#eef0f4] hover:bg-[#171920]'
@@ -159,10 +160,10 @@ export function StageCanvas({
             title="Toggle center crosshair and safe zone"
           >
             <Crosshair className="w-3.5 h-3.5" />
-            Guides
+            <span className="hidden sm:inline">Guides</span>
           </button>
 
-          <div className="w-px h-4 bg-[#23262f] mx-1" />
+          <div className="w-px h-4 bg-[#23262f] mx-0.5 sm:mx-1" />
 
           <div className="flex items-center gap-0.5 bg-[#13151a] p-0.5 rounded-md">
             {([
@@ -175,7 +176,7 @@ export function StageCanvas({
                 key={opt.label}
                 type="button"
                 onClick={() => setZoom(opt.value)}
-                className={`px-2 py-0.5 text-[11px] font-mono tabular-nums rounded transition-colors whitespace-nowrap ${
+                className={`px-1.5 sm:px-2 py-0.5 text-[10.5px] sm:text-[11px] font-mono tabular-nums rounded transition-colors whitespace-nowrap ${
                   zoom === opt.value
                     ? 'bg-[#262a35] text-[#f4f5f7]'
                     : 'text-[#7c8396] hover:text-[#dce0e8]'
@@ -225,8 +226,8 @@ export function StageCanvas({
       </div>
 
       {/* Transport bar */}
-      <div className="h-11 shrink-0 px-4 flex items-center justify-between gap-4 border-t border-[#1c1e26] bg-[#0c0d10]">
-        <div className="flex items-center gap-1.5">
+      <div className="h-11 shrink-0 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 border-t border-[#1c1e26] bg-[#0c0d10]">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={onRestart}
@@ -246,7 +247,7 @@ export function StageCanvas({
           <button
             type="button"
             onClick={onTogglePlay}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#eef0f4] hover:bg-white text-[#0c0d10] text-[12px] font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-[#eef0f4] hover:bg-white text-[#0c0d10] text-[12px] font-semibold transition-colors whitespace-nowrap"
             title="Play / Pause (Space)"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -262,12 +263,12 @@ export function StageCanvas({
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-[12px] font-mono tabular-nums text-[#a4abba] whitespace-nowrap">
+        <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-[12px] font-mono tabular-nums text-[#a4abba] whitespace-nowrap">
           <span>
             {(elapsedMs / 1000).toFixed(2)}s / {(cycleDurationMs / 1000).toFixed(2)}s
           </span>
-          <span aria-hidden="true" className="text-[#4a4f5e]">·</span>
-          <span className="w-10 text-right text-[#eef0f4]">{percent}%</span>
+          <span aria-hidden="true" className="hidden sm:inline text-[#4a4f5e]">·</span>
+          <span className="hidden sm:inline w-10 text-right text-[#eef0f4]">{percent}%</span>
         </div>
       </div>
     </section>

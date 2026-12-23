@@ -29,12 +29,12 @@ export function TopBar({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <header className="h-14 shrink-0 flex items-center justify-between gap-8 px-5 bg-[#0f1116] border-b border-[#23262f]">
+    <header className="h-12 sm:h-14 shrink-0 flex items-center justify-between gap-3 sm:gap-8 px-3.5 sm:px-5 bg-[#0f1116] border-b border-[#23262f]">
       {/* Zone 1: Single wordmark */}
       <a
         href="#top"
         onClick={(e) => e.preventDefault()}
-        className="font-display text-lg font-bold tracking-tight text-[#f4f5f7] whitespace-nowrap shrink-0"
+        className="font-display text-base sm:text-lg font-bold tracking-tight text-[#f4f5f7] whitespace-nowrap shrink-0"
       >
         KeyGIF
       </a>

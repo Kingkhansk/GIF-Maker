@@ -95,7 +95,7 @@ export function LayerSidebar({
   };
 
   return (
-    <aside className="w-[272px] shrink-0 flex flex-col bg-[#13151a] border-r border-[#23262f] min-h-0">
+    <aside className="w-full lg:w-[272px] shrink-0 flex flex-col bg-[#13151a] lg:border-r border-[#23262f] min-h-0 flex-1 lg:flex-initial">
       {/* Segmented tabs */}
       <div className="p-2.5 border-b border-[#23262f]">
         <div className="grid grid-cols-3 gap-1 p-1 bg-[#0c0d10] rounded-lg">

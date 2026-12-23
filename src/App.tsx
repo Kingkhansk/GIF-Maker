@@ -1,3 +1,4 @@
+import { Check, Copy, PanelLeft, Redo2, SlidersHorizontal, Undo2, Upload, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExportModal } from './components/ExportModal';
 import { InspectorPanel } from './components/InspectorPanel';
@@ -94,6 +95,8 @@ export default function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [copiedCSS, setCopiedCSS] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [mobileDrawer, setMobileDrawer] = useState<'none' | 'layers' | 'inspector'>('none');
+  const mobileFileRef = useRef<HTMLInputElement>(null);
 
   // Image cache for crisp 60fps Canvas 2D drawing
   const imageCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
@@ -541,6 +544,7 @@ export default function App() {
       if (e.key === 'Escape') {
         setExportOpen(false);
         setShortcutsOpen(false);
+        setMobileDrawer('none');
         return;
       }
 
@@ -586,7 +590,7 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#0c0d10] text-[#eef0f4]">
+    <div className="h-dvh w-screen overflow-hidden flex flex-col bg-[#0c0d10] text-[#eef0f4]">
       <TopBar
         onUploadFiles={handleUploadFiles}
         onCopyCSS={handleCopyCSS}
@@ -600,30 +604,151 @@ export default function App() {
         hasLayers={layers.length > 0}
       />
 
-      {/* Main studio workspace */}
-      <div className="flex-1 min-h-0 flex overflow-hidden">
-        <LayerSidebar
-          layers={layers}
-          selectedLayerId={selectedLayer?.id ?? ''}
-          onSelectLayer={setSelectedLayerId}
-          onUploadFiles={handleUploadFiles}
-          onToggleVisibility={handleToggleVisibility}
-          onDuplicateLayer={handleDuplicateLayer}
-          onDeleteLayer={handleDeleteLayer}
-          onMoveLayer={handleMoveLayer}
-          onUpdateLayer={handleUpdateLayer}
-          samples={samples}
-          onAddSample={handleAddSample}
-          presets={allPresets}
-          activePresetId={activePresetId}
-          onApplyPreset={handleApplyPreset}
-          onSaveCustomPreset={handleSaveCustomPreset}
-          onDeleteCustomPreset={handleDeleteCustomPreset}
-          canvasConfig={canvasConfig}
-          onUpdateCanvas={(patch) => setCanvasConfig((c) => ({ ...c, ...patch }))}
-          onMatchPngSize={handleMatchPngSize}
-        />
+      {/* Hidden file input for mobile quick-upload */}
+      <input
+        ref={mobileFileRef}
+        type="file"
+        accept="image/png,image/webp,image/jpeg,image/svg+xml"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            handleUploadFiles(e.target.files);
+            e.target.value = '';
+          }
+        }}
+      />
 
+      {/* Mobile / Tablet top action strip to toggle slide-over sidebars */}
+      <div className="lg:hidden shrink-0 h-10 px-2.5 flex items-center justify-between gap-2 bg-[#0f1116] border-b border-[#23262f]">
+        <button
+          type="button"
+          onClick={() => setMobileDrawer((d) => (d === 'layers' ? 'none' : 'layers'))}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium rounded-md transition-colors whitespace-nowrap ${
+            mobileDrawer === 'layers'
+              ? 'bg-[#22252f] text-[#f4f5f7]'
+              : 'text-[#c5cad6] hover:text-white hover:bg-[#1a1d24]'
+          }`}
+        >
+          <PanelLeft className="w-3.5 h-3.5 text-[#f25c3b]" />
+          Layers
+        </button>
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => mobileFileRef.current?.click()}
+            className="p-2 rounded-md text-[#b8bfce] hover:text-white hover:bg-[#1a1d24] transition-colors"
+            aria-label="Upload PNG"
+            title="Upload PNG"
+          >
+            <Upload className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={past.length === 0}
+            className="p-2 rounded-md text-[#b8bfce] hover:text-white disabled:opacity-30 hover:bg-[#1a1d24] transition-colors"
+            aria-label="Undo"
+            title="Undo"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleRedo}
+            disabled={future.length === 0}
+            className="p-2 rounded-md text-[#b8bfce] hover:text-white disabled:opacity-30 hover:bg-[#1a1d24] transition-colors"
+            aria-label="Redo"
+            title="Redo"
+          >
+            <Redo2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyCSS}
+            className="p-2 rounded-md text-[#b8bfce] hover:text-white hover:bg-[#1a1d24] transition-colors"
+            aria-label="Copy CSS"
+            title="Copy CSS"
+          >
+            {copiedCSS ? (
+              <Check className="w-3.5 h-3.5 text-[#34d399]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileDrawer((d) => (d === 'inspector' ? 'none' : 'inspector'))}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium rounded-md transition-colors whitespace-nowrap ${
+            mobileDrawer === 'inspector'
+              ? 'bg-[#22252f] text-[#f4f5f7]'
+              : 'text-[#c5cad6] hover:text-white hover:bg-[#1a1d24]'
+          }`}
+        >
+          Inspector
+          <SlidersHorizontal className="w-3.5 h-3.5 text-[#f25c3b]" />
+        </button>
+      </div>
+
+      {/* Main studio workspace (slide-over sidebars on <lg, fixed 3-column on lg+) */}
+      <div className="flex-1 min-h-0 flex overflow-hidden relative">
+        {/* Backdrop for open mobile sidebar */}
+        {mobileDrawer !== 'none' && (
+          <div
+            onClick={() => setMobileDrawer('none')}
+            className="lg:hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-[1px]"
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Left Sidebar: Layers / Presets / Canvas */}
+        <div
+          className={`fixed inset-y-0 left-0 z-40 w-[min(300px,86vw)] flex flex-col bg-[#13151a] border-r border-[#2a2e3a] shadow-2xl transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-auto lg:border-r-0 lg:shadow-none lg:translate-x-0 lg:visible lg:pointer-events-auto ${
+            mobileDrawer === 'layers'
+              ? 'translate-x-0 visible pointer-events-auto'
+              : '-translate-x-full invisible pointer-events-none'
+          }`}
+        >
+          <div className="lg:hidden h-12 px-3.5 flex items-center justify-between border-b border-[#23262f] bg-[#0f1116] shrink-0">
+            <span className="font-display text-sm font-semibold text-[#f4f5f7]">
+              Layers & Presets
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileDrawer('none')}
+              className="p-1.5 rounded-md text-[#9ca3b4] hover:text-white hover:bg-[#1e212a]"
+              aria-label="Close layers sidebar"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <LayerSidebar
+            layers={layers}
+            selectedLayerId={selectedLayer?.id ?? ''}
+            onSelectLayer={setSelectedLayerId}
+            onUploadFiles={handleUploadFiles}
+            onToggleVisibility={handleToggleVisibility}
+            onDuplicateLayer={handleDuplicateLayer}
+            onDeleteLayer={handleDeleteLayer}
+            onMoveLayer={handleMoveLayer}
+            onUpdateLayer={handleUpdateLayer}
+            samples={samples}
+            onAddSample={handleAddSample}
+            presets={allPresets}
+            activePresetId={activePresetId}
+            onApplyPreset={handleApplyPreset}
+            onSaveCustomPreset={handleSaveCustomPreset}
+            onDeleteCustomPreset={handleDeleteCustomPreset}
+            canvasConfig={canvasConfig}
+            onUpdateCanvas={(patch) => setCanvasConfig((c) => ({ ...c, ...patch }))}
+            onMatchPngSize={handleMatchPngSize}
+          />
+        </div>
+
+        {/* Center Stage + Timeline (always full height on small screens) */}
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <StageCanvas
             layers={layers}
@@ -671,16 +796,38 @@ export default function App() {
           />
         </div>
 
-        <InspectorPanel
-          layer={selectedLayer}
-          selectedStop={selectedStop}
-          onUpdateLayer={handleUpdateLayer}
-          onUpdateStopProps={handleUpdateStopProps}
-          onUpdateStopMeta={handleUpdateStopMeta}
-          onApplyParsedCSS={handleApplyParsedCSS}
-          onCopyCSS={handleCopyCSS}
-          copiedCSS={copiedCSS}
-        />
+        {/* Right Sidebar: Visual Inspector / CSS Code */}
+        <div
+          className={`fixed inset-y-0 right-0 z-40 w-[min(320px,88vw)] flex flex-col bg-[#13151a] border-l border-[#2a2e3a] shadow-2xl transition-transform duration-200 ease-out lg:static lg:inset-auto lg:z-auto lg:w-auto lg:border-l-0 lg:shadow-none lg:translate-x-0 lg:visible lg:pointer-events-auto ${
+            mobileDrawer === 'inspector'
+              ? 'translate-x-0 visible pointer-events-auto'
+              : 'translate-x-full invisible pointer-events-none'
+          }`}
+        >
+          <div className="lg:hidden h-12 px-3.5 flex items-center justify-between border-b border-[#23262f] bg-[#0f1116] shrink-0">
+            <span className="font-display text-sm font-semibold text-[#f4f5f7]">
+              Inspector & CSS
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileDrawer('none')}
+              className="p-1.5 rounded-md text-[#9ca3b4] hover:text-white hover:bg-[#1e212a]"
+              aria-label="Close inspector sidebar"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <InspectorPanel
+            layer={selectedLayer}
+            selectedStop={selectedStop}
+            onUpdateLayer={handleUpdateLayer}
+            onUpdateStopProps={handleUpdateStopProps}
+            onUpdateStopMeta={handleUpdateStopMeta}
+            onApplyParsedCSS={handleApplyParsedCSS}
+            onCopyCSS={handleCopyCSS}
+            copiedCSS={copiedCSS}
+          />
+        </div>
       </div>
 
       {/* Modals */}
