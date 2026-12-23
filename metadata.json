@@ -1,0 +1,6 @@
+{
+  "name": "KeyGIF",
+  "description": "Animate PNG images with CSS-style @keyframes and export crisp transparent GIFs right in your browser.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
